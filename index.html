@@ -349,19 +349,19 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
           </svg>
           <div class="gauge-center">
             <div class="val" id="avgKmpl">--</div>
-            <div class="unit">km / L</div>
-            <div class="label">平均油耗</div>
+            <div class="unit" id="gaugeUnit">km / L</div>
+            <div class="label" id="gaugeLabel">平均油耗</div>
           </div>
         </div>
         <div class="gauge-foot">
-          <div><div class="k" id="lastKmpl">--</div><div class="t">最近一次</div></div>
+          <div><div class="k" id="lastKmpl">--</div><div class="t" id="lastKmplLabel">最近一次</div></div>
           <div><div class="k" id="totalKm">--</div><div class="t">累計里程 km</div></div>
-          <div><div class="k" id="totalL">--</div><div class="t">累計公升</div></div>
+          <div><div class="k" id="totalL">--</div><div class="t" id="totalLLabel">累計公升</div></div>
         </div>
       </div>
 
       <div style="display:contents">
-        <div class="card" style="margin-bottom:14px">
+        <div class="card" id="kmplCard" style="margin-bottom:14px">
           <h3>油耗走勢<em>每次加滿計算</em></h3>
           <div class="chart-box"><canvas id="chartKmpl"></canvas></div>
         </div>
@@ -389,19 +389,19 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
 
   <!-- ============ 加油 ============ -->
   <section id="view-fuel" class="view">
-    <div class="form-title">⛽ 新增加油 <span id="fuelForCar" style="color:var(--muted);font-size:14px;font-weight:400"></span></div>
+    <div class="form-title"><span id="f-form-title">⛽ 新增加油</span> <span id="fuelForCar" style="color:var(--muted);font-size:14px;font-weight:400"></span></div>
     <div class="card">
       <div class="row2">
         <div class="field"><label>日期</label><input type="date" id="f-date"></div>
         <div class="field"><label>里程表 (km)</label><input type="number" id="f-odo" inputmode="decimal" placeholder="例:23150"></div>
       </div>
-      <div class="row2">
+      <div class="row2" id="f-fuel-row">
         <div class="field"><label>公升</label><input type="number" id="f-liters" step="0.01" inputmode="decimal" placeholder="例:52.3"></div>
         <div class="field"><label>單價 (NT$/L)</label><input type="number" id="f-price" step="0.1" inputmode="decimal" placeholder="例:30.5"></div>
       </div>
-      <div class="field"><label>金額 (NT$,自動計算,可修改)</label><input type="number" id="f-amount" inputmode="decimal"></div>
-      <div class="field"><label>加油站(選填)</label><input type="text" id="f-station" placeholder="例:台亞 內湖站"></div>
-      <div class="switch-row"><span>這次有加滿</span>
+      <div class="field"><label id="f-amount-label">金額 (NT$,自動計算,可修改)</label><input type="number" id="f-amount" inputmode="decimal"></div>
+      <div class="field"><label id="f-station-label">加油站(選填)</label><input type="text" id="f-station" placeholder="例:台亞 內湖站"></div>
+      <div class="switch-row" id="f-full-row"><span>這次有加滿</span>
         <label class="switch"><input type="checkbox" id="f-full" checked><span class="slider"></span></label>
       </div>
       <div class="field"><label>備註(選填)</label><input type="text" id="f-note"></div>
@@ -448,7 +448,7 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
       <div class="stat"><div class="v" id="costPerYear">--</div><div class="t">年均花費 NT$</div></div>
       <div class="stat accent"><div class="v" id="costPerMonth">--</div><div class="t">月均花費 NT$</div></div>
     </div>
-    <div class="card" style="background:linear-gradient(120deg,var(--card-hi),var(--card))">
+    <div class="card" id="lifetimeCard" style="background:linear-gradient(120deg,var(--card-hi),var(--card))">
       <h3>長期累計油耗<em>總里程 ÷ 總公升</em></h3>
       <div style="display:flex;align-items:baseline;gap:10px">
         <div style="font-family:var(--num);font-size:34px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent" id="lifetimeKmpl">--</div>
@@ -496,6 +496,7 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
       <button class="chip" data-filter="停車費">🅿️ 停車費</button>
       <button class="chip" data-filter="美容">✨ 美容</button>
       <button class="chip" data-filter="過路費">🛣 過路費</button>
+      <button class="chip" data-filter="換電費">⚡ 換電費</button>
       <button class="chip" data-filter="罰單">🚨 罰單</button>
       <button class="chip" data-filter="其他">📎 其他</button>
     </div>
@@ -528,13 +529,15 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
     <div class="seg">
       <button id="vt-car" class="on" data-vtype="汽車">🚗 汽車</button>
       <button id="vt-moto" data-vtype="機車">🏍 機車</button>
+      <button id="vt-ev" data-vtype="電動機車">⚡ 電動機車</button>
     </div>
     <div class="field"><label>名稱</label><input type="text" id="v-name" placeholder="例:老婆的 CBR / 家庭休旅"></div>
     <div class="row2">
       <div class="field"><label>領牌日期</label><input type="date" id="v-plate"></div>
       <div class="field"><label>目前里程 (km)</label><input type="number" id="v-odo" inputmode="decimal" placeholder="例:15000"></div>
     </div>
-    <div class="field"><label>油箱容量 (L,選填)</label><input type="number" id="v-tank" inputmode="decimal" placeholder="汽車約 60,機車約 12"></div>
+    <div class="field" id="v-tank-field"><label>油箱容量 (L,選填)</label><input type="number" id="v-tank" inputmode="decimal" placeholder="汽車約 60,機車約 12"></div>
+    <div class="field" id="v-plan-field" style="display:none"><label>資費方案(選填)</label><input type="text" id="v-plan" placeholder="例:月租 399 含額度,超量另計"></div>
     <button class="btn" id="v-save">建立車輛</button>
     <button class="btn ghost" id="v-cancel" style="margin-top:10px">取消</button>
   </div>
@@ -549,7 +552,7 @@ nav button.on .nico{background:var(--grad);-webkit-background-clip:text;backgrou
    把 Cloudflare Worker 的網址貼在引號中間。留空 = 示範模式。
    (通行碼不寫在這裡:第一次開啟時在手機輸入,只存在手機本機。)
 ============================================================ */
-const APP_VERSION = 'v3.6.0';
+const APP_VERSION = 'v3.7.0';
 const API_PROXY_URL = "https://mygarage-api.188rex.workers.dev/"; // Cloudflare Worker 網址(必填;留空 = 示範模式)
 const API_BASE = API_PROXY_URL.replace(/\/$/, '');
 const PASS_KEY = 'mg_passcode';                                    // 通行碼存在手機 localStorage
@@ -567,6 +570,7 @@ const CATS = [
   { key:'停車費', color:'#7FD14A', icon:'🅿️' },
   { key:'美容', color:'#E85FD0', icon:'✨' },
   { key:'過路費', color:'#C9B22D', icon:'🛣' },
+  { key:'換電費', color:'#00D4C8', icon:'⚡' },
   { key:'其他', color:'#6B7690', icon:'📎' }
 ];
 const catColor = k => (CATS.find(c => c.key === k) || CATS[CATS.length-1]).color;
@@ -583,6 +587,7 @@ const normType = t => {
    圖表則彙總成大項,比例才看得清楚。 */
 const GROUPS = [
   { key:'加油',        color:'#2D8CFF', members:['油錢'] },
+  { key:'換電費',      color:'#00D4C8', members:['換電費'] },
   { key:'保養維修耗材', color:'#8B3DFF', members:['保養','維修','耗材'] },
   { key:'燃料牌照稅',   color:'#FFB13D', members:['稅金'] },
   { key:'保費',        color:'#22C7D6', members:['保險'] },
@@ -647,7 +652,8 @@ function askPass(msg){
   return passPending;
 }
 
-const vehIcon = v => (v && v['類型']==='機車') ? '🏍' : '🚗';
+const isEV = v => !!(v && v['類型']==='電動機車');
+const vehIcon = v => !v ? '🚗' : (v['類型']==='電動機車' ? '⚡' : (v['類型']==='機車' ? '🏍' : '🚗'));
 
 /* ===== 目前車輛相關 ===== */
 function curVehicle(){ return DB.vehicles.find(v => String(v['ID'])===String(currentVid)) || DB.vehicles[0] || null; }
@@ -836,7 +842,11 @@ function amortParts(date, amount, n){
 }
 function allExpenses(){
   const list=[];
-  fuelRows().forEach(r=>list.push({date:String(r['日期']),cat:'油錢',grp:'加油',amount:Number(r['金額'])||0}));
+  // 同一張「加油紀錄」表:汽柴油車歸「油錢」,電動機車歸「換電費」
+  const evNow = isEV(curVehicle());
+  const eCat = evNow ? '換電費' : '油錢';
+  const eGrp = evNow ? '換電費' : '加油';
+  fuelRows().forEach(r=>list.push({date:String(r['日期']),cat:eCat,grp:eGrp,amount:Number(r['金額'])||0}));
   maintRows().forEach(r=>{
     const c = normType(r['類型']);
     amortParts(r['日期'],Number(r['金額'])||0,amortMonthsOf(r)).forEach(p=>list.push({date:p.date,cat:c,grp:groupOf(c),amount:p.amount}));
@@ -850,6 +860,7 @@ function render(){
   const v = curVehicle();
   $('#carName').textContent = v ? (v['名稱']||'愛車紀錄') : '愛車紀錄';
   $('#fuelForCar').textContent = v ? '· '+vehIcon(v)+' '+(v['名稱']||'') : '';
+  applyFuelFormMode();
   $('#maintForCar').textContent = v ? '· '+vehIcon(v)+' '+(v['名稱']||'') : '';
   renderGarage();
 
@@ -872,14 +883,46 @@ function render(){
   const maxOdo=odos.length?Math.max(...odos):0;
   $('#odoNow').textContent = maxOdo?fmt(maxOdo)+' km':'-- km';
 
-  // 平均油耗 + 儀表環(機車刻度放大到 60)
+  // 儀表環:汽柴油車看 km/L;電動機車沒有油耗概念,改看每公里能源成本
   const segKm=segs.reduce((a,x)=>a+x.km,0), segL=segs.reduce((a,x)=>a+x.liters,0);
   const avg=segL>0?segKm/segL:0;
-  $('#avgKmpl').textContent = avg?fmt1(avg):'--';
-  $('#lastKmpl').textContent = segs.length?fmt1(segs[segs.length-1].kmpl):'--';
-  const gaugeMax = (v && v['類型']==='機車') ? 60 : 20;
   const GC=2*Math.PI*100;
-  $('#gaugeBar').setAttribute('stroke-dasharray',(GC*0.75*Math.min(avg/gaugeMax,1))+' '+GC);
+  const ev = isEV(v);
+
+  if (ev) {
+    // 每公里能源成本 = 期間換電費總額 ÷ 期間行駛里程
+    // 里程以「有里程表讀數的換電紀錄」首末差計算,與金額同期間,避免分母灌水
+    const evRows = fr.filter(r=>Number(r['里程(km)'])>0)
+                     .sort((a,b)=>Number(a['里程(km)'])-Number(b['里程(km)']));
+    const evKm = evRows.length>1
+      ? Number(evRows[evRows.length-1]['里程(km)']) - Number(evRows[0]['里程(km)']) : 0;
+    // 首筆為期初基準,其費用尚未對應任何里程,故不計入
+    const evCost = evRows.slice(1).reduce((a,r)=>a+(Number(r['金額'])||0),0);
+    const perKm = evKm>0 ? evCost/evKm : 0;
+    $('#avgKmpl').textContent  = perKm?fmt1(perKm):'--';
+    $('#gaugeUnit').textContent = 'NT$ / km';
+    $('#gaugeLabel').textContent = '每公里能源成本';
+    // 刻度 0–5 元/km,越低越好,故反向填色
+    $('#gaugeBar').setAttribute('stroke-dasharray',
+      (GC*0.75*Math.min(perKm/5,1))+' '+GC);
+    // 最近一期單位成本
+    let lastPerKm=0;
+    if (evRows.length>1){
+      const a=evRows[evRows.length-2], b=evRows[evRows.length-1];
+      const dk=Number(b['里程(km)'])-Number(a['里程(km)']);
+      if (dk>0) lastPerKm=(Number(b['金額'])||0)/dk;
+    }
+    $('#lastKmpl').textContent = lastPerKm?fmt1(lastPerKm):'--';
+    $('#lastKmplLabel').textContent = '最近一期';
+  } else {
+    const gaugeMax = (v && v['類型']==='機車') ? 60 : 20;
+    $('#avgKmpl').textContent  = avg?fmt1(avg):'--';
+    $('#gaugeUnit').textContent = 'km / L';
+    $('#gaugeLabel').textContent = '平均油耗';
+    $('#gaugeBar').setAttribute('stroke-dasharray',(GC*0.75*Math.min(avg/gaugeMax,1))+' '+GC);
+    $('#lastKmpl').textContent = segs.length?fmt1(segs[segs.length-1].kmpl):'--';
+    $('#lastKmplLabel').textContent = '最近一次';
+  }
 
   // 累計
   const initOdo=v?Number(v['初始里程(km)'])||0:0;
@@ -887,12 +930,21 @@ function render(){
   const base=initOdo>0?initOdo:minOdo;
   const totalKm=maxOdo>base?maxOdo-base:0;
   const exp=allExpenses();
-  const fuelTotal=exp.filter(e=>e.cat==='油錢').reduce((a,e)=>a+e.amount,0);
-  const otherTotal=exp.filter(e=>e.cat!=='油錢').reduce((a,e)=>a+e.amount,0);
+  // 電動機車的能源費記在「換電費」,汽柴油車記在「油錢」
+  const energyCat = isEV(v) ? '換電費' : '油錢';
+  const fuelTotal=exp.filter(e=>e.cat===energyCat).reduce((a,e)=>a+e.amount,0);
+  const otherTotal=exp.filter(e=>e.cat!==energyCat).reduce((a,e)=>a+e.amount,0);
   const grand=fuelTotal+otherTotal;
   const totalL=fr.reduce((a,r)=>a+(Number(r['公升'])||0),0);
   $('#totalKm').textContent=totalKm?fmt(totalKm):'--';
-  $('#totalL').textContent=totalL?fmt(totalL):'--';
+  if (isEV(v)){
+    const evTotal=exp.filter(e=>e.cat==='換電費').reduce((a,e)=>a+e.amount,0);
+    $('#totalL').textContent = evTotal?fmt(evTotal):'--';
+    $('#totalLLabel').textContent = '累計換電費';
+  } else {
+    $('#totalL').textContent = totalL?fmt(totalL):'--';
+    $('#totalLLabel').textContent = '累計公升';
+  }
   $('#fuelTotal').textContent=fmt(fuelTotal);
   $('#otherTotal').textContent=fmt(otherTotal);
   $('#costPerKm').textContent=totalKm?fmt1(grand/totalKm):'--';
@@ -909,6 +961,12 @@ function render(){
   $('#costPerYear').textContent=grand?fmt(grand/months*12):'--';
 
   // 長期累計油耗 = 總行駛里程 ÷ 總加油公升(不受單次是否加滿影響)
+  // 電動機車沒有公升,整張卡隱藏;其能源效率看儀表的 NT$/km
+  // 電動機車沒有加滿法油耗,相關卡片一併隱藏
+  const lcard = document.getElementById('lifetimeCard');
+  if (lcard) lcard.style.display = isEV(v) ? 'none' : '';
+  const kcard = document.getElementById('kmplCard');
+  if (kcard) kcard.style.display = isEV(v) ? 'none' : '';
   const lt = (totalKm>0 && totalL>0) ? totalKm/totalL : 0;
   $('#lifetimeKmpl').textContent = lt ? fmt1(lt) : '--';
 
@@ -1108,9 +1166,11 @@ function renderList(filter){
   const { segs }=calcSegments(fuelRows());
   const kmByKey={}; segs.forEach(x=>{kmByKey[String(x.date)]=x.kmpl;});
   let items=[];
-  // 依「六大項」篩選:加油屬於「加油」大項,其餘依類型對應
-  if(filter==='all'||filter==='加油') items=items.concat(fuelRows().map(r=>({kind:'fuel',r})));
-  if(filter!=='加油'){
+  // 依大項篩選。能源費的大項依車輛類型而定:
+  // 汽柴油車 = 「加油」,電動機車 = 「換電費」(兩者共用同一張加油紀錄表)
+  const energyKey = isEV(curVehicle()) ? '換電費' : '加油';
+  if(filter==='all'||filter===energyKey) items=items.concat(fuelRows().map(r=>({kind:'fuel',r})));
+  if(filter!==energyKey){
     items=items.concat(maintRows()
       .filter(r=> filter==='all' || groupOf(normType(r['類型']))===filter)
       .map(r=>({kind:'maint',r})));
@@ -1132,7 +1192,8 @@ function renderList(filter){
       const k=(r['是否加滿']==='是'&&kmByKey[String(r['日期'])])?'<div class="kmpl">▲ '+fmt1(kmByKey[String(r['日期'])])+' km/L</div>':'';
       return '<div class="rec"><div class="ico" style="color:'+catColor('油錢')+'">⛽</div>'+
         '<div class="mid"><div class="l1">'+esc(r['加油站']||'加油')+(r['是否加滿']==='是'?'':'(未加滿)')+'</div>'+
-        '<div class="l2">'+esc(r['日期'])+' · '+fmt(r['里程(km)'])+' km · '+esc(r['公升'])+' L @ '+esc(r['單價'])+'</div></div>'+
+        '<div class="l2">'+esc(r['日期'])+' · '+fmt(r['里程(km)'])+' km'+
+          (isEV(curVehicle()) ? '' : ' · '+esc(r['公升'])+' L @ '+esc(r['單價']))+'</div></div>'+
         '<div class="end"><div class="amt">$'+fmt(r['金額'])+'</div>'+k+delBtn('fuel',r)+'</div></div>';
     }
     const t=normType(r['類型']);
@@ -1144,6 +1205,42 @@ function renderList(filter){
       '<div class="l2">'+esc(r['日期'])+odo+' · '+esc(sub)+(amortMonthsOf(r)>1?' · 分'+amortMonthsOf(r)+'個月':'')+'</div></div>'+
       '<div class="end"><div class="amt">$'+fmt(r['金額'])+'</div>'+delBtn('maint',r)+'</div></div>';
   }).join('');
+}
+
+/**
+ * 依目前車輛類型調整「加油」表單。
+ * 電動機車(如 Gogoro)為換電月租制:帳單只給金額,
+ * 公升/單價/是否加滿都無意義,一律隱藏,只留 日期/里程表/金額/備註。
+ */
+function applyFuelFormMode(){
+  const ev = isEV(curVehicle());
+  const row  = document.getElementById('f-fuel-row');
+  const full = document.getElementById('f-full-row');
+  if (row)  row.style.display  = ev ? 'none' : '';
+  if (full) full.style.display = ev ? 'none' : '';
+  $('#f-form-title').textContent    = ev ? '⚡ 新增換電費' : '⛽ 新增加油';
+  $('#f-amount-label').textContent  = ev ? '本期金額 (NT$,照帳單填)' : '金額 (NT$,自動計算,可修改)';
+  $('#f-station-label').textContent = ev ? '方案/備註(選填)' : '加油站(選填)';
+  $('#f-station').placeholder       = ev ? '例:月租 399' : '例:台亞 內湖站';
+  $('#f-odo').placeholder           = ev ? '例:3250(看儀表板)' : '例:23150';
+  $('#f-save').textContent          = ev ? '儲存換電費紀錄' : '儲存加油紀錄';
+  const nav = document.querySelector('nav button[data-view="fuel"]');
+  if (nav && nav.lastChild) nav.lastChild.textContent = ev ? '換電' : '加油';
+  const navIco = nav && nav.querySelector('.nico');
+  if (navIco) navIco.textContent = ev ? '⚡' : '⛽';
+  // 紀錄頁:只顯示這台車用得到的能源篩選籤
+  const cFuel = document.querySelector('[data-filter="加油"]');
+  const cSwap = document.querySelector('[data-filter="換電費"]');
+  if (cFuel) cFuel.style.display = ev ? 'none' : '';
+  if (cSwap) cSwap.style.display = ev ? '' : 'none';
+  // 若目前選中的籤被隱藏,退回「全部」
+  if (typeof currentFilter!=='undefined' &&
+      ((ev && currentFilter==='加油') || (!ev && currentFilter==='換電費'))){
+    currentFilter='all';
+    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('on'));
+    const allChip=document.querySelector('[data-filter="all"]');
+    if (allChip) allChip.classList.add('on');
+  }
 }
 
 /* ===== 表單互動 ===== */
@@ -1167,16 +1264,31 @@ $('#m-type').addEventListener('change',()=>{
 });
 
 /* ===== 新增車輛 modal ===== */
-function openVehModal(){ $('#vehModal').classList.add('show'); $('#v-plate').value=''; $('#v-odo').value=''; $('#v-tank').value=''; $('#v-name').value=''; setVehType('汽車'); }
+function openVehModal(){ $('#vehModal').classList.add('show'); $('#v-plate').value=''; $('#v-odo').value=''; $('#v-tank').value=''; $('#v-plan').value=''; $('#v-name').value=''; setVehType('汽車'); }
 function closeVehModal(){ $('#vehModal').classList.remove('show'); }
-function setVehType(t){ newVehType=t; $('#vt-car').classList.toggle('on',t==='汽車'); $('#vt-moto').classList.toggle('on',t==='機車'); }
+function setVehType(t){
+  newVehType=t;
+  $('#vt-car').classList.toggle('on',t==='汽車');
+  $('#vt-moto').classList.toggle('on',t==='機車');
+  $('#vt-ev').classList.toggle('on',t==='電動機車');
+  // 電動機車沒有油箱,改填資費方案
+  const ev = t==='電動機車';
+  $('#v-tank-field').style.display = ev ? 'none' : '';
+  $('#v-plan-field').style.display = ev ? '' : 'none';
+}
 $('#vt-car').addEventListener('click',()=>setVehType('汽車'));
 $('#vt-moto').addEventListener('click',()=>setVehType('機車'));
+$('#vt-ev').addEventListener('click',()=>setVehType('電動機車'));
 $('#v-cancel').addEventListener('click',closeVehModal);
 $('#vehModal').addEventListener('click',(e)=>{ if(e.target.id==='vehModal') closeVehModal(); });
 
 $('#v-save').addEventListener('click',async()=>{
-  const data={ name:$('#v-name').value.trim(), type:newVehType, plateDate:$('#v-plate').value, initOdo:parseFloat($('#v-odo').value)||0, tank:parseFloat($('#v-tank').value)||(newVehType==='機車'?12:60) };
+  // 電動機車沒有油箱,沿用既有「油箱容量(L)」欄位存放資費方案文字,後端不需更動
+  const isEVNew = newVehType==='電動機車';
+  const data={ name:$('#v-name').value.trim(), type:newVehType, plateDate:$('#v-plate').value,
+    initOdo:parseFloat($('#v-odo').value)||0,
+    tank: isEVNew ? ($('#v-plan').value.trim() || '月租制')
+                  : (parseFloat($('#v-tank').value)||(newVehType==='機車'?12:60)) };
   if(!data.name){ toast('請幫車輛取個名字',false); return; }
   const btn=$('#v-save'); btn.disabled=true; btn.textContent='建立中…';
   try{
@@ -1260,12 +1372,20 @@ $('#f-date').addEventListener('change',()=>{ dateTouched['f-date']=true; });
 $('#m-date').addEventListener('change',()=>{ dateTouched['m-date']=true; });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshDates(); });
 $('#f-save').addEventListener('click',async()=>{
-  const data={ date:dateVal('f-date'), odo:parseFloat($('#f-odo').value), liters:parseFloat($('#f-liters').value),
-    price:parseFloat($('#f-price').value), amount:parseFloat($('#f-amount').value), station:$('#f-station').value.trim(),
-    full:$('#f-full').checked, note:$('#f-note').value.trim(), vehicleId:currentVid };
-  if(!data.date||!(data.odo>0)||!(data.liters>0)||!(data.amount>=0)){ toast('請填寫里程、公升與金額',false); return; }
+  const evMode = isEV(curVehicle());
+  const data={ date:dateVal('f-date'), odo:parseFloat($('#f-odo').value),
+    liters: evMode ? 0 : parseFloat($('#f-liters').value),
+    price:  evMode ? 0 : parseFloat($('#f-price').value),
+    amount:parseFloat($('#f-amount').value), station:$('#f-station').value.trim(),
+    full: evMode ? false : $('#f-full').checked, note:$('#f-note').value.trim(), vehicleId:currentVid };
+  if (evMode){
+    // 換電月租:只要日期、里程表、金額
+    if(!data.date||!(data.odo>0)||!(data.amount>=0)){ toast('請填寫里程表與金額',false); return; }
+  } else {
+    if(!data.date||!(data.odo>0)||!(data.liters>0)||!(data.amount>=0)){ toast('請填寫里程、公升與金額',false); return; }
+  }
   const btn=$('#f-save'); btn.disabled=true; btn.textContent='儲存中…';
-  try{ const res=await post({action:'addFuel',data}); if(res){ showUndo('fuel',res.id,'✓ 加油紀錄已儲存 NT$'+fmt(data.amount)); ['f-odo','f-liters','f-price','f-amount','f-station','f-note'].forEach(id=>$('#'+id).value=''); dateTouched['f-date']=false; refreshDates(); addLocalFuel(data,res.id); } }
+  try{ const res=await post({action:'addFuel',data}); if(res){ showUndo('fuel',res.id,(evMode?'✓ 換電費已儲存 NT$':'✓ 加油紀錄已儲存 NT$')+fmt(data.amount)); ['f-odo','f-liters','f-price','f-amount','f-station','f-note'].forEach(id=>$('#'+id).value=''); dateTouched['f-date']=false; refreshDates(); addLocalFuel(data,res.id); } }
   catch(err){ toast('儲存失敗:'+err.message,false); }
   btn.disabled=false; btn.textContent='儲存加油紀錄';
 });
